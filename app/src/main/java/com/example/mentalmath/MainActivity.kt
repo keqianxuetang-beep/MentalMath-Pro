@@ -10,6 +10,7 @@ import android.view.View
 import android.view.animation.AnimationUtils
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -24,12 +25,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var soundPool: SoundPool
     private var clickSound = 0
     private var failSound = 0
-
     private var successSound = 0
-
     //=========================
     // 控件
     //=========================
+    private lateinit var titleIcon: ImageView
     private lateinit var tvInput: TextView
     private lateinit var button0: ImageButton
     private lateinit var button1: ImageButton
@@ -41,7 +41,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var button7: ImageButton
     private lateinit var button8: ImageButton
     private lateinit var button9: ImageButton
-
     private lateinit var deleteButton: ImageButton
     private lateinit var backSpaceButton: ImageButton
     private lateinit var enterButton: ImageButton
@@ -51,13 +50,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var leftText: TextView
     private lateinit var rightText: TextView
     private lateinit var title: TextView
+    private lateinit var numberofaddition: TextView
+    private lateinit var numberofsubtraction: TextView
+    private lateinit var numberofmultiplication: TextView
+    private lateinit var numberofdivision: TextView
     private lateinit var operationButton: Button
     private lateinit var Addition: Button
     private lateinit var subtraction: Button
     private lateinit var multiplication: Button
     private lateinit var division: Button
-
     private var numberOfDigits: Int = 1
+    private var flagOperation: String = ""
+    private var countAddition:Int=1
+    private var countSubtraction:Int=1
+    private var countMultiplication:Int=1
+    private var countDivision:Int=1
     private lateinit var fireworkView: LottieAnimationView
     //=========================
     // 生命周期
@@ -66,12 +73,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-
         initSound()
         initView()
         initButton()
         generateNumbers()
-
         // 标题动画
         val animation1 = AnimationUtils.loadAnimation(this, R.anim.title_bar_animation)
         title.startAnimation(animation1)
@@ -100,24 +105,42 @@ class MainActivity : AppCompatActivity() {
         val number2 = rightText.text.toString().toFloat()
         val correctAnswer =
             when(operationButton.text.toString()){
-                "+" ->
+                "+" ->{
+                    flagOperation="addition"
                     number1 + number2
-                "-" ->
+                }
+                "-" ->{
+                    flagOperation="subtraction"
                     number1 - number2
-                "×" ->
+                }
+                "×" ->{
+                    flagOperation="multiplication"
                     number1 * number2
-                "÷" ->
+                }
+                "÷" ->{
+                    flagOperation="division"
                     number1 / number2
+                }
                 else ->
                     0f
             }
-        if(abs(correctAnswer-userAnswer)<0.001){
+        if(abs((correctAnswer - userAnswer) )< 0.001){
             playSuccessSound()
             //烟花
-
             fireworkView.setAnimation(R.raw.fireworks)
             fireworkView.playAnimation()
-
+            if (flagOperation=="addition"){
+                numberofaddition.text="addition\n\n"+countAddition++.toString()
+            }
+            if (flagOperation=="subtraction"){
+                numberofsubtraction.text="subtraction\n\n"+countSubtraction++.toString()
+            }
+            if (flagOperation=="multiplication"){
+                numberofmultiplication.text="multiplication\n\n"+countMultiplication++.toString()
+            }
+            if (flagOperation=="division"){
+                numberofdivision.text="division\n\n"+countDivision++.toString()
+            }
             generateNumbers()
             tvInput.text = ""
         }else{
@@ -136,8 +159,6 @@ class MainActivity : AppCompatActivity() {
                 ||
                 text=="-"
     }
-
-
     //=========================
     // 初始化声音
     //=========================
@@ -171,6 +192,7 @@ class MainActivity : AppCompatActivity() {
     // 获取控件
     //=========================
     private fun initView(){
+        titleIcon = findViewById(R.id.titleIcon)
         tvInput = findViewById(R.id.tvInput)
         button0 = findViewById(R.id.button0)
         button1 = findViewById(R.id.button1)
@@ -197,9 +219,13 @@ class MainActivity : AppCompatActivity() {
         multiplication = findViewById(R.id.multiplication)
         division = findViewById(R.id.division)
         fireworkView = findViewById(R.id.fireworkView)
+        numberofaddition = findViewById(R.id.numberofaddition)
+        numberofsubtraction = findViewById(R.id.numberofsubtraction)
+        numberofmultiplication = findViewById(R.id.numberofmultiplication)
+        numberofdivision = findViewById(R.id.numberofdivision)
     }
     //=========================
-    // 初始化按钮
+    // 初始化按钮及各点击事件
     //=========================
     private fun initButton(){
         // 添加按钮动画
@@ -276,6 +302,28 @@ class MainActivity : AppCompatActivity() {
         operationButton.setOnClickListener {
             operationButton.text =
                 operators[index]
+            when (index) {
+                0 -> {
+                    // index = 0 时执行
+                    flagOperation="addition"
+                }
+                1 -> {
+                    // index = 1 时执行
+                    flagOperation="subtraction"
+                }
+                2 -> {
+                    // index = 2 时执行
+                    flagOperation="multiplication"
+                }
+                3 -> {
+                    // index = 3 时执行
+                    flagOperation="division"
+                }
+                else -> {
+                    // 其他值
+                    println("其他情况")
+                }
+            }
             index++
             if(index == operators.size){
                 index = 0
@@ -283,6 +331,7 @@ class MainActivity : AppCompatActivity() {
             playClickSound()
         }
         Addition.setOnClickListener {
+            flagOperation="addition"
             //-----是否满足输入运算符的条件--start-----
             val text = tvInput.text.toString()
             // 判断TextView中是否已经有数字
@@ -299,6 +348,7 @@ class MainActivity : AppCompatActivity() {
             //-----是否满足输入运算符的条件--end-----
         }
         subtraction.setOnClickListener {
+            flagOperation="subtraction"
             //-----是否满足输入运算符的条件--start-----
             val text = tvInput.text.toString()
             // 判断TextView中是否已经有数字
@@ -315,6 +365,7 @@ class MainActivity : AppCompatActivity() {
             //-----是否满足输入运算符的条件--end-----
         }
         multiplication.setOnClickListener {
+            flagOperation="multiplication"
             val text = tvInput.text.toString()
             // 判断TextView中是否已经有数字
             if (text.any { it.isDigit() }) {
@@ -330,6 +381,7 @@ class MainActivity : AppCompatActivity() {
             //-----是否满足输入运算符的条件--end-----
         }
         division.setOnClickListener {
+            flagOperation="division"
             val text = tvInput.text.toString()
             // 判断TextView中是否已经有数字
             if (text.any { it.isDigit() }) {
@@ -348,12 +400,15 @@ class MainActivity : AppCompatActivity() {
         eye_left_Button.setOnClickListener {
             playClickSound()
             numberOfDigits++
-
             if (numberOfDigits > 7) {
                 numberOfDigits = 1
             }
             generateNumbers()
-
+        }
+        //点击左上角图标退出程序
+        titleIcon.setOnClickListener {
+            playClickSound()
+            finishAffinity()
         }
     }
     //=========================
@@ -361,13 +416,11 @@ class MainActivity : AppCompatActivity() {
     //=========================
     private fun generateNumbers(){
         val maxNumber = 10.toDouble().pow(numberOfDigits).toInt() - 1
-        val number1 = Random.nextInt(0,maxNumber+1)
-        val number2 = Random.nextInt(0,maxNumber+1)
+        val number1 = Random.nextInt(1,maxNumber+1)
+        val number2 = Random.nextInt(1,maxNumber+1)
         leftText.text = number1.toString()
         rightText.text = number2.toString()
     }
-
-
     //=========================
     // 数字按钮统一处理
     //=========================
@@ -487,7 +540,6 @@ class MainActivity : AppCompatActivity() {
             0,
             1f
         )
-
     }
     //=========================
     // 释放资源
